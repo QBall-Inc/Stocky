@@ -1,0 +1,43 @@
+/* ============================================================
+   Stocky — auth (magic-link) page styles
+   Centered DS .auth card + states. Layered on colors_and_type,
+   components.css (.auth, .field, .input, .btn, .spinner,
+   .auth__icon) and landing.css (.lp-bar, .stocky-icon).
+   ============================================================ */
+html, body { height: 100%; }
+body.lp { display: flex; flex-direction: column; min-height: 100vh; }
+
+.auth-stage { flex: 1; display: grid; place-items: center; background: var(--bg-surface); padding: 48px 24px; }
+.auth-card { width: 100%; max-width: 430px; border: 0.5px solid var(--border-default);
+  border-radius: var(--radius-lg); background: var(--bg-primary); padding: 40px 36px 32px; }
+
+.auth__mark { width: 46px; height: 46px; color: var(--text-primary); }
+.auth__title { font-size: 21px; }
+.field--full { max-width: none; }
+.auth__alt { font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); margin: 18px 0 0; text-align: center; }
+.auth__alt a { color: var(--color-signal); }
+
+/* state toggling: form <-> check-email */
+.auth-card .as-sent { display: none; }
+.auth-card[data-state="sent"] .as-form { display: none; }
+.auth-card[data-state="sent"] .as-sent { display: flex; }
+
+/* check-email specifics */
+.auth__sent-actions { font-family: var(--font-ui); font-size: 11.5px; color: var(--text-muted); margin: 2px 0 0;
+  display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.auth__sent-note { font-family: var(--font-ui); font-size: 11px; color: var(--text-muted); margin: 12px 0 0; }
+.auth__resend[disabled] { color: var(--text-muted); cursor: not-allowed; opacity: 0.6; }
+.auth__demo { margin-top: 18px; padding-top: 16px; border-top: 0.5px solid var(--border-default); width: 100%;
+  display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.auth__demo-k { font-family: var(--font-ui); font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+.auth__demo a { font-family: var(--font-ui); font-size: 12px; color: var(--color-signal); }
+.auth__demo a + a { color: var(--text-muted); }
+
+/* foot disclaimer */
+.auth-foot { text-align: center; padding: 14px 24px 24px; }
+.auth-foot p { font-family: var(--font-ui); font-size: 11px; line-height: 1.55; color: var(--text-muted); margin: 0 auto; max-width: 460px; }
+.auth-foot b { color: var(--text-secondary); }
+
+/* verify screen */
+.verify-card { text-align: center; }
+.verify-card .auth { gap: 16px; }

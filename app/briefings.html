@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stocky — briefings</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="briefings.css">
+
+  <template id="stocky-tpl">
+    <span class="stocky-icon" role="img" aria-label="Stocky"><svg viewBox="0 0 32 32" fill="none">
+      <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 8 11.5 3"></path><path d="M16 8 20.5 3"></path></g>
+      <circle cx="11.5" cy="3" r="1.4" fill="currentColor"></circle><circle cx="20.5" cy="3" r="1.4" fill="currentColor"></circle>
+      <rect x="4" y="8" width="24" height="20" rx="4.5" stroke="currentColor" stroke-width="1.6"></rect>
+      <rect class="stocky-screen" x="7" y="11" width="18" height="13.5" rx="2.5"></rect>
+      <rect class="stocky-scan" x="7.6" y="11.4" width="16.8" height="1.3" rx="0.6"></rect>
+      <circle class="stocky-eye" cx="12.6" cy="17.6" r="1.95"></circle><circle class="stocky-eye stocky-eye--r" cx="19.4" cy="17.6" r="1.95"></circle>
+      <circle cx="11.95" cy="16.95" r="0.6" fill="rgba(255,255,255,.85)"></circle><circle cx="18.75" cy="16.95" r="0.6" fill="rgba(255,255,255,.85)"></circle>
+      <path d="M9.5 28v2M22.5 28v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg></span>
+  </template>
+</head>
+<body>
+  <div class="shell">
+    <!-- ===== TOP BAR (island chrome) ===== -->
+    <div class="appbar">
+      <div class="appbar__brand"><span class="appbar__mark stocky-icon" data-stocky style="background:transparent;color:var(--text-primary)"></span> <span class="brandword">Stocky</span></div>
+      <nav class="appnav">
+        <a href="dashboard.html">Watchlist</a>
+        <a href="briefings.html" aria-current="page">Briefings</a>
+        <a href="alerts.html">Alerts</a>
+      </nav>
+      <span class="appbar__spacer"></span>
+      <div class="appbar__right">
+        <button class="iconbtn" id="bellBtn" data-pop="bell" aria-label="Notifications" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="M21 19H3a2 2 0 0 0 2-2V9a7 7 0 0 1 14 0v8a2 2 0 0 0 2 2"></path></svg>
+          <span class="badge-count" id="bellCount">2</span>
+        </button>
+        <button class="iconbtn theme-toggle" id="theme" aria-label="Toggle theme">
+          <span class="ic-sun"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg></span>
+          <span class="ic-moon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+        </button>
+        <button class="usermenu" data-pop="user" aria-expanded="false"><span class="wm"><span class="avatar">AK</span><span class="wm__name">Ashay</span></span></button>
+      </div>
+
+      <!-- notification center -->
+      <div class="tb-pop tb-pop--bell" id="pop-bell">
+        <div class="dropdown notif">
+          <div class="notif__head"><span class="notif__title">Notifications</span><button class="notif__clear" id="markAllRead">Mark all read</button></div>
+          <div class="notif__list" id="notifList"></div>
+          <div class="notif__foot"><a href="briefings.html">View all</a></div>
+        </div>
+      </div>
+
+      <!-- user menu -->
+      <div class="tb-pop tb-pop--user" id="pop-user">
+        <div class="dropdown" role="menu">
+          <div class="dropdown__head"><span class="avatar avatar--lg">AK</span><div><div class="dropdown__name">Ashay Kubal</div><div class="dropdown__mail">ashay@ashaykubal.com</div></div></div>
+          <div class="dropdown__sec">
+            <a class="dropdown__row" href="settings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg> Settings</a>
+            <a class="dropdown__row" href="settings.html#sec-key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg> API key</a>
+          </div>
+          <hr class="dropdown__rule">
+          <div class="dropdown__sec"><a class="dropdown__row dropdown__row--danger" href="signin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg> Sign out</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main bf-main" id="main" data-screen-label="Briefings">
+      <div class="bf-col">
+        <div class="bf-headrow">
+          <div class="bf-page-h"><h1>Briefings</h1><span class="meta">Last 7 days · <b><span class="bf-cnt" id="bfUnread">3</span> unread</b></span></div>
+          <button class="bf-markall" id="bfMarkAll" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg>
+            Mark all read
+          </button>
+        </div>
+        <p class="bf-sub">Proactive, AI-narrated digests across your watchlist — around the open, midday, and close.</p>
+
+        <!-- persistent hobby-tier disclaimer -->
+        <div class="kit-disclaimer" id="disclaimerCard">
+          <div class="callout callout--neutral" role="note">
+            <span class="callout__icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></span>
+            <div class="callout__body">
+              <p class="callout__title">Not financial advice</p>
+              <p class="callout__msg">Stocky is a hobby-tier project. Data is delayed and rate-limited, alerts are best-effort, and nothing here is a recommendation to buy or sell. <a href="#" data-disclaimer>Read the disclaimer</a>.</p>
+            </div>
+            <button class="callout__dismiss" data-dismiss-disclaimer type="button">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- ===== STATE: loading ===== -->
+        <div id="bfLoading" class="bf-skel-feed" style="margin-top:18px">
+          <div class="bf-skel-card"><span class="skel skel--text" style="width:120px"></span><span class="skel skel--title"></span><span class="skel skel--text" style="width:96%"></span><span class="skel skel--text" style="width:88%"></span><div class="bf-skel-tiles"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
+          <div class="bf-skel-card"><span class="skel skel--text" style="width:120px"></span><span class="skel skel--title"></span><span class="skel skel--text" style="width:92%"></span><div class="bf-skel-tiles"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
+        </div>
+
+        <!-- ===== STATE: ok (rendered by JS) ===== -->
+        <div id="bfOk" style="display:none">
+          <section id="bfToday" data-screen-label="Today"></section>
+          <section id="bfEarlier" data-screen-label="Earlier"></section>
+          <p class="bf-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <span>Briefings are AI-generated on your key, about 3× a day (open · midday · close). Figures marked <span class="ground-wave ground-wave--unverified">[unverified]</span> aren't traced to a source — double-check before you trade.</span>
+          </p>
+        </div>
+
+        <!-- ===== STATE: no key (quiet empty + nudge) ===== -->
+        <div id="bfNoKey" class="bf-statebox bf-nokey" style="display:none">
+          <div class="state-fig">
+            <span class="state-fig__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg></span>
+            <p class="state-fig__title">Briefings are off</p>
+            <p class="state-fig__msg">Briefings are generated by AI on your own key. Add a key and Stocky will start writing your morning, midday, and closing digests.</p>
+            <div class="state-fig__actions"><a class="btn btn--primary" href="settings.html#sec-key">Add your key in Settings <span aria-hidden="true">→</span></a></div>
+          </div>
+        </div>
+
+        <!-- ===== STATE: empty (key set, nothing yet today) ===== -->
+        <div id="bfEmpty" class="bf-statebox" style="display:none">
+          <div class="state-fig">
+            <span class="state-fig__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg></span>
+            <p class="state-fig__title">No briefings yet today</p>
+            <p class="state-fig__msg">Your next digest lands around the market open. Check back, or ask Stocky for a read on your watchlist now.</p>
+            <div class="state-fig__actions"><button class="btn btn--secondary" data-pop="dockStocky" type="button">Ask Stocky now</button></div>
+          </div>
+        </div>
+
+        <!-- ===== STATE: generation failed (quiet) ===== -->
+        <div id="bfFail" class="bf-statebox" style="display:none">
+          <div class="callout callout--warn" role="status">
+            <span class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg></span>
+            <div class="callout__body"><p class="callout__title">Today's briefing isn't available</p><p class="callout__msg">Stocky couldn't generate a digest this round — your key may be rate-limited. Earlier briefings are still below.</p></div>
+            <button class="callout__dismiss" id="bfFailRetry" type="button">Try again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCRIM ===== -->
+    <div class="app-scrim" id="appScrim"></div>
+
+    <!-- ===== DOCK POPOVERS ===== -->
+    <div class="dock-pop" id="pop-dockSearch">
+      <div class="dropdown search-pop">
+        <div class="search-pop__field"><div class="input-wrap"><input class="input" id="searchInput" placeholder="Search any ticker — symbol or company…" autocomplete="off"><span class="input-wrap__affix" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div></div>
+        <div class="search-pop__hint">Pick a result to open its full detail page.</div>
+        <div class="sresults" id="searchResults"></div>
+      </div>
+    </div>
+    <div class="dock-pop" id="pop-dockAdd">
+      <div class="dropdown search-pop">
+        <div class="search-pop__field"><div class="input-wrap"><input class="input" id="dockAddInput" placeholder="Add a ticker — symbol or company…" autocomplete="off"><span class="input-wrap__affix" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span></div></div>
+        <div class="search-pop__hint" id="dockAddHint">Suggested symbols based on your watchlist</div>
+        <div class="sresults" id="dockAddList"></div>
+      </div>
+    </div>
+
+    <!-- DOCK STOCKY = the LOCKED AI conversation surface (floating) -->
+    <div class="dock-pop" id="pop-dockStocky">
+      <div class="term" id="chatTerm">
+        <div class="term__head">
+          <span class="term__caret">$_$</span>
+          <span class="term__title">stocky</span>
+          <span class="term__live"><span class="pulse"></span> live</span>
+          <button class="term__close" id="chatClose" type="button" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="term__body" id="chatBody">
+          <div class="emptyq" id="chatEmpty" style="display:none"><span class="pre-bot">stocky&nbsp;›</span> ask me about a briefing, any ticker on your watchlist, or an alert you set.</div>
+        </div>
+        <div class="term__errors" id="chatErrors"></div>
+        <div class="term__composer" id="chatComposer">
+          <span class="term__prompt">you&nbsp;›</span>
+          <textarea class="term__input" id="chatInput" rows="1" placeholder="ask about a briefing, a ticker, or your watchlist…"></textarea>
+          <button class="term__send" id="chatSend" type="button" aria-label="Send" title="Send · Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4Z"></path></svg></button>
+        </div>
+        <div class="keyprompt" id="chatKeyPrompt" style="display:none">
+          <div class="keyprompt__row">
+            <span class="keyprompt__ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg></span>
+            <p>To chat with Stocky, add <b>your own API key</b> in Settings. It stays on your machine — sign-up never asked for it.</p>
+          </div>
+          <a class="btn btn--primary" href="settings.html#sec-key">Add your key in Settings <span class="arr">→</span></a>
+        </div>
+        <div class="term__disc">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          <span>Stocky is AI and can get things wrong — not financial advice. Figures marked <span class="ground-wave ground-wave--unverified">[unverified]</span> aren't traced to a source. Double-check before you trade.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCK -->
+    <div class="dock" id="dock">
+      <button class="btn btn--ghost btn--icon" data-pop="dockSearch" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></button>
+      <button class="btn btn--ghost btn--icon iconbtn--stocky" data-pop="dockStocky" aria-label="Ask Stocky"><span class="stocky-icon" data-stocky></span></button>
+      <span class="dock__div"></span>
+      <button class="btn btn--primary btn--icon" data-pop="dockAdd" aria-label="Add stock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
+
+    <!-- ===== TOASTS ===== -->
+    <div class="toast-stack" id="toastStack"></div>
+
+    <!-- ===== DISCLAIMER MODAL ===== -->
+    <div class="modal-overlay" id="disclaimerModal" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="discTitle" style="max-width:560px">
+        <div class="modal__head">
+          <div><h4 class="modal__title" id="discTitle">Disclaimer</h4><p class="modal__sub">Please read before relying on anything in Stocky · Last updated 30 May 2026</p></div>
+          <button class="modal__x" data-close-disclaimer type="button" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="modal__body disc-body">
+          <p class="disc-intro">Stocky is a personal, hobby-tier tool for tracking and exploring publicly traded stocks. By using it you accept the terms below.</p>
+          <div class="disc-sec"><h5>Not financial advice</h5><p>Everything in Stocky — watchlists, briefings, charts, and Ask Stocky answers — is for general information and educational purposes only. It is not investment, financial, legal, or tax advice, and nothing here is a recommendation, offer, or solicitation to buy, sell, or hold any security.</p></div>
+          <div class="disc-sec"><h5>Data may be delayed, incomplete, or wrong</h5><p>Quotes, prices, percentages, and charts come from third-party feeds. They are typically delayed, rate-limited, and may contain errors, gaps, or stale values. Do not treat any figure here as an accurate, real-time, or official price.</p></div>
+          <div class="disc-sec"><h5>Alerts are best-effort</h5><p>Price and threshold alerts can be late, duplicated, or missed entirely, and may not fire at all during outages or rate-limiting. Never depend on a Stocky alert to enter or exit a position.</p></div>
+          <div class="disc-sec"><h5>AI answers can be incorrect</h5><p>Briefings and Ask Stocky responses are generated by an AI model and may be inaccurate, incomplete, or fabricated. Items marked <span class="ground-wave ground-wave--source" style="font-family:var(--font-ui);font-size:10px">[source]</span> reference a data feed; items marked <span class="ground-wave ground-wave--unverified" style="font-family:var(--font-ui);font-size:10px">[unverified]</span> are model output. Always verify before acting.</p></div>
+          <div class="disc-sec"><h5>Provided "as is"</h5><p>Stocky is a side project with no guarantee of uptime, accuracy, or availability. It may change, break, or disappear at any time, and is provided without warranties of any kind. We are not liable for any loss arising from its use.</p></div>
+        </div>
+        <div class="modal__foot"><button class="btn btn--primary" data-close-disclaimer type="button">I understand</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="briefings.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stocky — your watchlist</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="alert-modal.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+  <template id="stocky-tpl">
+    <span class="stocky-icon" role="img" aria-label="Stocky"><svg viewBox="0 0 32 32" fill="none">
+      <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 8 11.5 3"></path><path d="M16 8 20.5 3"></path></g>
+      <circle cx="11.5" cy="3" r="1.4" fill="currentColor"></circle><circle cx="20.5" cy="3" r="1.4" fill="currentColor"></circle>
+      <rect x="4" y="8" width="24" height="20" rx="4.5" stroke="currentColor" stroke-width="1.6"></rect>
+      <rect class="stocky-screen" x="7" y="11" width="18" height="13.5" rx="2.5"></rect>
+      <rect class="stocky-scan" x="7.6" y="11.4" width="16.8" height="1.3" rx="0.6"></rect>
+      <circle class="stocky-eye" cx="12.6" cy="17.6" r="1.95"></circle><circle class="stocky-eye stocky-eye--r" cx="19.4" cy="17.6" r="1.95"></circle>
+      <circle cx="11.95" cy="16.95" r="0.6" fill="rgba(255,255,255,.85)"></circle><circle cx="18.75" cy="16.95" r="0.6" fill="rgba(255,255,255,.85)"></circle>
+      <path d="M9.5 28v2M22.5 28v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg></span>
+  </template>
+</head>
+<body>
+  <div class="shell">
+    <!-- ===== TOP BAR (island chrome) ===== -->
+    <div class="appbar">
+      <div class="appbar__brand"><span class="appbar__mark stocky-icon" data-stocky style="background:transparent;color:var(--text-primary)"></span> <span class="brandword">Stocky</span></div>
+      <nav class="appnav">
+        <a href="dashboard.html" aria-current="page">Watchlist</a>
+        <a href="briefings.html">Briefings</a>
+        <a href="alerts.html">Alerts</a>
+      </nav>
+      <span class="appbar__spacer"></span>
+      <div class="appbar__right">
+        <button class="iconbtn" id="bellBtn" data-pop="bell" aria-label="Notifications" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="M21 19H3a2 2 0 0 0 2-2V9a7 7 0 0 1 14 0v8a2 2 0 0 0 2 2"></path></svg>
+          <span class="badge-count" id="bellCount">3</span>
+        </button>
+        <button class="iconbtn theme-toggle" id="theme" aria-label="Toggle theme">
+          <span class="ic-sun"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"></path></svg></span>
+          <span class="ic-moon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+        </button>
+        <button class="usermenu" data-pop="user" aria-expanded="false"><span class="wm"><span class="avatar">AK</span><span class="wm__name">Ashay</span></span></button>
+      </div>
+
+      <!-- notification center -->
+      <div class="tb-pop tb-pop--bell" id="pop-bell">
+        <div class="dropdown notif">
+          <div class="notif__head"><span class="notif__title">Notifications</span><button class="notif__clear" id="markAllRead">Mark all read</button></div>
+          <div class="notif__list" id="notifList"></div>
+          <div class="notif__foot"><a href="briefings.html">View all</a></div>
+        </div>
+      </div>
+
+      <!-- user menu -->
+      <div class="tb-pop tb-pop--user" id="pop-user">
+        <div class="dropdown" role="menu">
+          <div class="dropdown__head"><span class="avatar avatar--lg">AK</span><div><div class="dropdown__name">Ashay Kubal</div><div class="dropdown__mail">ashay@ashaykubal.com</div></div></div>
+          <div class="dropdown__sec">
+            <a class="dropdown__row" href="settings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg> Settings</a>
+            <a class="dropdown__row" href="settings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg> API key</a>
+          </div>
+          <hr class="dropdown__rule">
+          <div class="dropdown__sec"><a class="dropdown__row dropdown__row--danger" href="signin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg> Sign out</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main" id="main" data-screen-label="Dashboard">
+      <div class="page-h"><h1>Your watchlist</h1><span class="meta">30 May 2026 · <b id="headCount">6 symbols</b> · markets open</span></div>
+
+      <!-- persistent hobby-tier disclaimer -->
+      <div class="kit-disclaimer" id="disclaimerCard">
+        <div class="callout callout--neutral" role="note">
+          <span class="callout__icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></span>
+          <div class="callout__body">
+            <p class="callout__title">Not financial advice</p>
+            <p class="callout__msg">Stocky is a hobby-tier project. Data is delayed and rate-limited, alerts are best-effort, and nothing here is a recommendation to buy or sell. <a href="#" data-disclaimer>Read the disclaimer</a>.</p>
+          </div>
+          <button class="callout__dismiss" data-dismiss-disclaimer type="button">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- today's briefing (digest) -->
+      <article class="digest digest--unread" id="briefing" style="margin-bottom:18px">
+        <div class="digest__head"><span class="digest__dot"></span><span class="digest__period">Morning briefing · 30 May</span></div>
+        <h4 class="digest__title">Your watchlist is up 1.8% pre-open</h4>
+        <p class="digest__body"><b>NVDA</b> leads at <b>+8.4%</b> on the week <span class="gwrap" tabindex="0"><span class="ground-wave ground-wave--source" style="font-family:var(--font-ui);font-size:10px">[source]</span><span class="gtip gtip--cited gtip--below gtip--alignL"><span class="gtip__k">Source</span>Live last-sale quote from the market data feed. <span class="gtip__src">Nasdaq · 30 May 3:42pm ET</span></span></span> on strong data-center demand, while <b>TSLA</b> slipped below your <b>180.00</b> alert. Broader momentum looks constructive into the open<span class="gwrap" tabindex="0"><span class="ground-wave ground-wave--unverified" style="font-family:var(--font-ui);font-size:10px">[unverified]</span><span class="gtip gtip--unverified gtip--below gtip--alignR"><span class="gtip__k">Unverified</span>Pulled from the model, not a confirmed source. Double-check before relying on it.</span></span>.</p>
+        <div class="digest__foot"><span class="digest__time">Generated 7:02am ET · Stocky</span>
+          <div class="digest__actions"><a class="btn btn--ghost" href="briefings.html" style="font-size:11px;padding:6px 10px">All briefings <span aria-hidden="true">→</span></a><button class="btn btn--ghost btn--icon" data-pop="dockStocky" aria-label="Ask Stocky about this"><span class="stocky-icon" data-stocky style="width:18px;height:18px"></span></button></div>
+        </div>
+      </article>
+
+      <!-- ===== TWO PANE: watchlist + detail ===== -->
+      <div class="layout">
+        <!-- LEFT: watchlist -->
+        <section class="surface list-surface" data-screen-label="Watchlist pane">
+          <div class="surface__bar" id="wlBar">
+            <span class="surface__head">
+              <span class="surface__ttl">Watchlist</span>
+              <span class="surface__cnt" id="wlCount">6 symbols</span>
+            </span>
+            <span class="surface__spacer"></span>
+            <span class="freshness">
+              <span class="freshness__t" id="lastRefreshed"><span class="dot">●</span> updated 3:42pm ET</span>
+              <button class="refresh-btn" id="refreshBtn" aria-label="Refresh prices" title="Refresh prices">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>
+              </button>
+              <button class="refresh-btn view-toggle" id="wlExpand" aria-label="Expand list to full width" title="Expand list">
+                <svg class="ic-expand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h8v8"></path><path d="M21 3l-9 9"></path><path d="M11 21H3v-8"></path><path d="M3 21l9-9"></path></svg>
+                <svg class="ic-collapse" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"></path><path d="M10 14 3 21"></path><path d="M20 10h-6V4"></path><path d="M14 10l7-7"></path></svg>
+              </button>
+            </span>
+          </div>
+
+          <!-- filter (filters tickers already on the watchlist) -->
+          <div class="wl-add" id="wlFilterWrap">
+            <div class="input-wrap" style="flex:1">
+              <input class="input" id="filterInput" placeholder="Filter your watchlist…" autocomplete="off">
+              <span class="input-wrap__affix" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+            </div>
+            <button class="wl-filter__clear" id="filterClear" type="button" aria-label="Clear filter"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+            <span class="wl-cap" id="wlCap"><b>6</b> / 50</span>
+          </div>
+
+          <!-- at-cap notice -->
+          <div id="capNotice" style="display:none">
+            <div class="callout callout--warn" role="status" style="margin:12px 16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <span class="callout__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg></span>
+              <div class="callout__body"><p class="callout__title">Watchlist is full</p><p class="callout__msg">Limited to 50 equities in v1. Remove one to add another.</p></div>
+            </div>
+          </div>
+
+          <!-- table (desktop) -->
+          <div class="dt-scroll" id="dtScroll">
+            <table class="dt" id="wlTable">
+              <thead><tr><th>Symbol</th><th class="num">Last</th><th class="num">Day</th><th>Week</th><th>Alert</th><th></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <!-- card list (phones) — Robinhood-style rows, tap opens the detail sheet -->
+          <div class="wl-cards" id="wlCards"></div>
+
+          <!-- filter found nothing -->
+          <div class="wl-nomatch" id="wlNoMatch" style="display:none">No watchlist symbols match “<b id="nmQuery"></b>”.</div>
+
+          <!-- loading -->
+          <table class="dt" id="wlLoading" style="display:none">
+            <tbody id="skelRows"></tbody>
+          </table>
+
+          <!-- empty -->
+          <div class="wl-statebox" id="wlEmpty" style="display:none">
+            <div class="state-fig">
+              <span class="state-fig__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg></span>
+              <p class="state-fig__title">Your watchlist is empty</p>
+              <p class="state-fig__msg">Use the <b style="color:var(--text-primary)">+</b> button below to search for a stock and start tracking its price, day move, and weekly trend.</p>
+              <div class="state-fig__actions"><button class="btn btn--secondary" id="emptyAddBtn">Add your first stock</button></div>
+            </div>
+          </div>
+
+          <!-- error -->
+          <div class="wl-statebox" id="wlError" style="display:none">
+            <div class="state-fig state-fig--error">
+              <span class="state-fig__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></span>
+              <p class="state-fig__title">Couldn't load your watchlist</p>
+              <p class="state-fig__msg">The price feed didn't respond. Your stocks are safe — this is just the headline data.</p>
+              <div class="state-fig__actions"><button class="btn btn--secondary" id="errorRetryBtn">Try again</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: ticker detail -->
+        <section class="surface detail-surface" data-screen-label="Detail pane">
+          <div class="detail">
+            <div class="detail__bar">
+              <div class="detail__nav">
+                <button class="detail__navbtn" id="d-prev" type="button" aria-label="Previous ticker" title="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <span class="detail__pos" id="d-pos">1 / 6</span>
+                <button class="detail__navbtn" id="d-next" type="button" aria-label="Next ticker" title="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
+              </div>
+              <span class="detail__bar-sp"></span>
+              <div class="detail__jump" id="d-jump">
+                <div class="input-wrap">
+                  <input class="input" id="d-jump-input" placeholder="Jump to ticker…" autocomplete="off" aria-label="Jump to a watchlist ticker">
+                  <span class="input-wrap__affix" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+                </div>
+                <div class="detail__jump-menu" id="d-jump-menu"></div>
+              </div>
+              <button class="detail__navbtn detail__navbtn--danger" id="d-remove" type="button" aria-label="Remove from watchlist" title="Remove from watchlist"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M10 11v6M14 11v6"></path></svg></button>
+              <button class="detail__navbtn view-toggle" id="d-expand" type="button" aria-label="Expand detail to full width" title="Expand detail">
+                <svg class="ic-expand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h8v8"></path><path d="M21 3l-9 9"></path><path d="M11 21H3v-8"></path><path d="M3 21l9-9"></path></svg>
+                <svg class="ic-collapse" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"></path><path d="M10 14 3 21"></path><path d="M20 10h-6V4"></path><path d="M14 10l7-7"></path></svg>
+              </button>
+              <button class="detail__navbtn detail__sheet-close" id="d-sheet-close" type="button" aria-label="Close detail" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+            </div>
+            <div class="detail__head">
+              <div class="detail__id">
+                <span class="detail__symrow"><a class="detail__sym" id="d-sym" href="stocks/NVDA.html">NVDA</a><a class="detail__open" id="d-open" href="stocks/NVDA.html">Open full view <span aria-hidden="true">→</span></a></span>
+                <span class="detail__co" id="d-co">NVIDIA Corp.</span>
+              </div>
+              <div class="detail__price"><div class="detail__last" id="d-last">1,024.88</div><div class="detail__delta up" id="d-delta">▲ +8.4%</div></div>
+            </div>
+            <div class="detail__stats">
+              <div class="ministat"><span class="ministat__k">Day range</span><span class="ministat__v" id="d-range" style="font-size:12.5px">982.10 – 1,031.40</span></div>
+              <div class="ministat"><span class="ministat__k">Week</span><span class="ministat__v up" id="d-week">+12.1%</span></div>
+              <div class="ministat"><span class="ministat__k">Alerts</span><span class="ministat__v" id="d-alertcount">1 active</span></div>
+            </div>
+            <div class="chartwrap">
+              <div class="chart-head">
+                <span class="lbl">Price · candlestick</span>
+                <span class="segmented" id="range-seg" role="group" aria-label="Range">
+                  <button aria-pressed="false">1D</button><button aria-pressed="true">1W</button><button aria-pressed="false">1M</button>
+                </span>
+              </div>
+              <svg id="chart"></svg>
+              <div class="charttip" id="charttip"></div>
+            </div>
+            <div>
+              <p class="section-k">Alerts</p>
+              <div class="alerts" id="d-alerts"></div>
+            </div>
+            <div>
+              <p class="section-k" style="margin-bottom:8px">Latest from Stocky</p>
+              <div class="briefing"><div class="briefing__k">Per-symbol note</div><p class="briefing__txt" id="d-brief"></p></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== SCRIM (blur + dim behind any open overlay) ===== -->
+    <div class="app-scrim" id="appScrim"></div>
+
+    <!-- ===== DOCK POPOVERS ===== -->
+    <!-- SEARCH: global ticker lookup → opens detail modal -->
+    <div class="dock-pop" id="pop-dockSearch">
+      <div class="dropdown search-pop">
+        <div class="search-pop__field"><div class="input-wrap"><input class="input" id="searchInput" placeholder="Search any ticker — symbol or company…" autocomplete="off"><span class="input-wrap__affix" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div></div>
+        <div class="search-pop__hint">Pick a result to open its detail view.</div>
+        <div class="sresults" id="searchResults"></div>
+      </div>
+    </div>
+
+    <!-- QUICK-ADD (+): search the catalog → detail or quick-add -->
+    <div class="dock-pop" id="pop-dockAdd">
+      <div class="dropdown search-pop">
+        <div class="search-pop__field"><div class="input-wrap"><input class="input" id="dockAddInput" placeholder="Add a ticker — symbol or company…" autocomplete="off"><span class="input-wrap__affix" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span></div></div>
+        <div class="search-pop__hint" id="dockAddHint">Suggested symbols based on your watchlist</div>
+        <div class="sresults" id="dockAddList"></div>
+      </div>
+    </div>
+
+    <!-- DOCK STOCKY = the LOCKED AI conversation surface (folded in) -->
+    <div class="dock-pop" id="pop-dockStocky">
+      <div class="term" id="chatTerm">
+        <div class="term__head">
+          <span class="term__caret">$_$</span>
+          <span class="term__title">stocky</span>
+          <span class="term__live"><span class="pulse"></span> live</span>
+          <button class="term__close" id="chatClose" type="button" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="term__body" id="chatBody">
+          <div class="turn">
+            <span class="pre-you">you&nbsp;›</span>
+            <span class="t-you">Anything notable about my stocks today?</span>
+          </div>
+          <hr class="term__sep">
+          <div class="turn">
+            <span class="pre-bot">stocky&nbsp;›</span>
+            <div class="t-bot">
+              <p>Two things stand out on your watchlist:</p>
+              <p><span class="bul">—</span> <b style="color:var(--text-primary)">NVDA</b> is up <span class="n-up">+8.4%</span> on the week, last <span class="n-up">1,024.88</span> <span class="gwrap" tabindex="0"><span class="ground-wave ground-wave--source" style="font-family:var(--font-ui);font-size:11px">[source]</span><span class="gtip gtip--cited gtip--below gtip--alignL"><span class="gtip__k">Source</span>Live last-sale quote from the market data feed. <span class="gtip__src">Nasdaq · 30 May 3:42pm ET</span></span></span> on data-center demand.</p>
+              <p><span class="bul">—</span> <b style="color:var(--text-primary)">TSLA</b> slipped <span class="n-down">−4.7%</span> to <span class="n-down">178.10</span> <span class="gwrap" tabindex="0"><span class="ground-wave ground-wave--source" style="font-family:var(--font-ui);font-size:11px">[source]</span><span class="gtip gtip--cited gtip--below gtip--alignL"><span class="gtip__k">Source</span>Live last-sale quote. <span class="gtip__src">Nasdaq · 30 May 3:41pm ET</span></span></span>, tripping your 180.00 alert.</p>
+              <div class="fb">
+                <button class="fb-btn" aria-label="Good response"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"></path><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path></svg></button>
+                <button class="fb-btn fb-btn--down" aria-label="Bad response"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"></path><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path></svg></button>
+                <span class="fb-sep"></span>
+                <button class="fb-btn fb-btn--copy" aria-label="Copy response"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- assistant error frames (populated by js on a failed send) -->
+        <div class="term__errors" id="chatErrors"></div>
+
+        <!-- composer (default) -->
+        <div class="term__composer" id="chatComposer">
+          <span class="term__prompt">you&nbsp;›</span>
+          <textarea class="term__input" id="chatInput" rows="1" placeholder="ask about a ticker, an alert, or your watchlist…"></textarea>
+          <button class="term__send" id="chatSend" type="button" aria-label="Send" title="Send · Enter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4Z"></path></svg></button>
+        </div>
+
+        <!-- first-use BYO-key prompt (replaces composer when no key) -->
+        <div class="keyprompt" id="chatKeyPrompt" style="display:none">
+          <div class="keyprompt__row">
+            <span class="keyprompt__ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg></span>
+            <p>To chat with Stocky, add <b>your own API key</b> from your model provider. It stays on your machine — sign-up never asked for it.</p>
+          </div>
+          <a class="btn btn--primary" href="settings.html">Add your key in Settings <span class="arr">→</span></a>
+        </div>
+
+        <div class="term__disc">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          <span>Stocky is AI and can get things wrong — not financial advice. Figures marked <span class="ground-wave ground-wave--unverified">[unverified]</span> aren't traced to a source. Double-check before you trade.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCK -->
+    <div class="dock" id="dock">
+      <button class="btn btn--ghost btn--icon" data-pop="dockSearch" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></button>
+      <button class="btn btn--ghost btn--icon iconbtn--stocky" data-pop="dockStocky" aria-label="Ask Stocky"><span class="stocky-icon" data-stocky></span></button>
+      <span class="dock__div"></span>
+      <button class="btn btn--primary btn--icon" data-pop="dockAdd" aria-label="Add stock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
+
+    <!-- ===== TOASTS ===== -->
+    <div class="toast-stack" id="toastStack"></div>
+
+    <!-- ===== TICKER DETAIL MODAL (from search / quick-add) ===== -->
+    <div class="modal-overlay" id="tdetailModal" role="presentation">
+      <div class="modal tdetail-modal" role="dialog" aria-modal="true" aria-labelledby="tdTitle">
+        <div class="modal__head">
+          <div><h4 class="modal__title" id="tdTitle">Ticker</h4><p class="modal__sub" id="tdSub">Preview</p></div>
+          <button class="modal__x" data-close-tdetail type="button" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="modal__body">
+          <div class="detail">
+            <div class="detail__head">
+              <div class="detail__id">
+                <span class="detail__symrow"><a class="detail__sym" id="td-sym" href="#">NVDA</a></span>
+                <span class="detail__co" id="td-co">NVIDIA Corp.</span>
+              </div>
+              <div class="detail__price"><div class="detail__last" id="td-last">1,024.88</div><div class="detail__delta up" id="td-delta">▲ +8.4%</div></div>
+            </div>
+            <div class="detail__stats">
+              <div class="ministat"><span class="ministat__k">Day range</span><span class="ministat__v" id="td-range" style="font-size:12.5px">982.10 – 1,031.40</span></div>
+              <div class="ministat"><span class="ministat__k">Week</span><span class="ministat__v up" id="td-week">+12.1%</span></div>
+              <div class="ministat"><span class="ministat__k">On watchlist</span><span class="ministat__v" id="td-on" style="font-size:13px">No</span></div>
+            </div>
+            <div class="chartwrap">
+              <div class="chart-head"><span class="lbl">Price · candlestick · 1W</span></div>
+              <svg id="td-chart"></svg>
+              <div class="charttip" id="td-charttip"></div>
+            </div>
+            <div>
+              <p class="section-k" style="margin-bottom:8px">Latest from Stocky</p>
+              <div class="briefing"><div class="briefing__k">Per-symbol note</div><p class="briefing__txt" id="td-brief"></p></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal__foot">
+          <a class="btn btn--ghost" id="td-open" href="#">Open full view <span aria-hidden="true">→</span></a>
+          <button class="btn btn--primary" id="td-add" type="button">Add to watchlist</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONFIRM REMOVE MODAL ===== -->
+    <div class="modal-overlay" id="confirmModal" role="presentation">
+      <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+        <div class="modal__head"><div><h4 class="modal__title" id="cfTitle">Remove from watchlist</h4></div>
+          <button class="modal__x" data-close-confirm type="button" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="modal__body" id="cfBody"><span style="white-space:nowrap">Stop tracking <b id="cfSym">NVDA</b>?</span> Any alerts you set on it will be removed too.</div>
+        <div class="modal__foot">
+          <button class="btn btn--ghost" data-close-confirm type="button">Cancel</button>
+          <button class="btn btn--destructive" id="cfConfirm" type="button">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DISCLAIMER MODAL ===== -->
+    <div class="modal-overlay" id="disclaimerModal" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="discTitle" style="max-width:560px">
+        <div class="modal__head">
+          <div><h4 class="modal__title" id="discTitle">Disclaimer</h4><p class="modal__sub">Please read before relying on anything in Stocky · Last updated 30 May 2026</p></div>
+          <button class="modal__x" data-close-disclaimer type="button" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <div class="modal__body disc-body">
+          <p class="disc-intro">Stocky is a personal, hobby-tier tool for tracking and exploring publicly traded stocks. By using it you accept the terms below.</p>
+          <div class="disc-sec"><h5>Not financial advice</h5><p>Everything in Stocky — watchlists, briefings, charts, and Ask Stocky answers — is for general information and educational purposes only. It is not investment, financial, legal, or tax advice, and nothing here is a recommendation, offer, or solicitation to buy, sell, or hold any security.</p></div>
+          <div class="disc-sec"><h5>Data may be delayed, incomplete, or wrong</h5><p>Quotes, prices, percentages, and charts come from third-party feeds. They are typically delayed, rate-limited, and may contain errors, gaps, or stale values. Do not treat any figure here as an accurate, real-time, or official price.</p></div>
+          <div class="disc-sec"><h5>Alerts are best-effort</h5><p>Price and threshold alerts can be late, duplicated, or missed entirely, and may not fire at all during outages or rate-limiting. Never depend on a Stocky alert to enter or exit a position.</p></div>
+          <div class="disc-sec"><h5>AI answers can be incorrect</h5><p>Briefings and Ask Stocky responses are generated by an AI model and may be inaccurate, incomplete, or fabricated. Items marked <span class="ground-wave ground-wave--source" style="font-family:var(--font-ui);font-size:10px">[source]</span> reference a data feed; items marked <span class="ground-wave ground-wave--unverified" style="font-family:var(--font-ui);font-size:10px">[unverified]</span> are model output. Always verify before acting.</p></div>
+          <div class="disc-sec"><h5>Provided "as is"</h5><p>Stocky is a side project with no guarantee of uptime, accuracy, or availability. It may change, break, or disappear at any time, and is provided without warranties of any kind. We are not liable for any loss arising from its use.</p></div>
+          <div class="disc-sec"><h5>Your decisions are your own</h5><p>You are solely responsible for any action you take based on information from Stocky. Consider consulting a licensed financial professional before investing. Past performance is not indicative of future results.</p></div>
+        </div>
+        <div class="modal__foot"><button class="btn btn--primary" data-close-disclaimer type="button">I understand</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+  <script src="alert-modal.js"></script>
+</body>
+</html>
