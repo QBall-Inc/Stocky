@@ -7,6 +7,8 @@ GitHub Pages site so the experience can be reviewed before the application is bu
 
 🔗 **Live prototype:** https://qball-inc.github.io/Stocky/app/
 
+📝 **Write-up:** [Stocky on ashaykubal.com](https://ashaykubal.com/projects/stocky/)
+
 ## What this is
 
 A high-fidelity, clickable prototype (HTML/CSS/JS) of every core screen — landing, magic-link
